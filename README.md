@@ -8,6 +8,9 @@ em um joystick virtual (vJoy). Não há force feedback por ele.
 
 ## Instalar
 
+**Download:** pegue o `JumpITUSB-Setup.exe` em [Releases](https://github.com/kadulessa/jump-it-network-usb-port/releases).
+Para compilar por conta própria, siga abaixo.
+
 Gere o instalador com `.\build.ps1` (ele baixa o vJoy oficial). Depois rode `dist\JumpITUSB-Setup.exe` em cada PC e marque **Cliente**, **Host** ou os dois.
 O instalador não tem assinatura digital, então o Windows pode mostrar o aviso do SmartScreen
 ("Mais informações" > "Executar assim mesmo").
@@ -50,3 +53,7 @@ que começa com `100.`. Não abra a porta no roteador: a conexão não tem senha
 ```
 
 Usa apenas o compilador C# que já vem no Windows.
+
+## Licença
+
+[MIT](LICENSE). O instalador inclui o vJoy, também sob licença MIT (Copyright (c) 2017 Shaul Eizikovich).
