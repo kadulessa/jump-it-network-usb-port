@@ -34,7 +34,22 @@ Desinstalar o app mantém o vJoy, que tem desinstalador próprio.
 3. No jogo, mapeie as marchas e o freio de mão nos dispositivos vJoy.
 
 **Pela internet:** instale o [Tailscale](https://tailscale.com/) nos dois PCs e use o IP do Host
-que começa com `100.`. Não abra a porta no roteador: a conexão não tem senha nem criptografia.
+que começa com `100.`. Não abra a porta no roteador: os controles não têm senha nem criptografia.
+
+## Áudio (microfone nos dois sentidos)
+
+Na aba **Áudio**, escolha em cada PC o microfone e onde tocar o que chega.
+
+1. No **Host**, deixe o IP vazio e clique em **Ligar áudio**. Aparece um código de 6 dígitos.
+2. No **Cliente**, digite o IP do Host e o código, e clique em **Ligar áudio**.
+
+Para o jogo ou o Discord usarem a voz recebida como microfone, instale o
+[VB-CABLE](https://vb-audio.com/Cable/) no PC que recebe, escolha **CABLE Input** como saída
+no app e **CABLE Output** como microfone no jogo.
+
+- Use fone de ouvido: não há cancelamento de eco.
+- O áudio usa a porta UDP 27501, cerca de 800 kbps por sentido, e não é criptografado.
+  Pela internet, use o Tailscale.
 
 ## Pontos de atenção
 

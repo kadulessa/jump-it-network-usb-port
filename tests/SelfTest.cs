@@ -39,6 +39,30 @@ internal class FakeOutput : IOutput
     public void Close() { Closed = true; }
 }
 
+internal class FakeMicrophone : IAudioInput
+{
+    private readonly short sample;
+    private readonly System.Diagnostics.Stopwatch watch = System.Diagnostics.Stopwatch.StartNew();
+    private long produced;
+    public FakeMicrophone(short sample) { this.sample = sample; }
+    public bool Read(byte[] frame)
+    {
+        if (watch.ElapsedMilliseconds / 10 <= produced) return false;
+        produced++;
+        for (int i = 0; i < frame.Length; i += 2) { frame[i] = (byte)sample; frame[i + 1] = (byte)(sample >> 8); }
+        return true;
+    }
+    public void Dispose() { }
+}
+
+internal class FakeSpeaker : IAudioOutput
+{
+    public volatile int Frames;
+    public volatile int Sample;
+    public void Play(byte[] frame) { Sample = BitConverter.ToInt16(frame, 0); Frames++; }
+    public void Dispose() { }
+}
+
 internal static class SelfTest
 {
     private static int failures;
@@ -80,6 +104,29 @@ internal static class SelfTest
             Check(sender.Error == null && receiver.Error == null, "sem erros de rede");
         }
         Check(output.Closed, "vJoy é liberado ao parar");
+
+        var heardByHost = new FakeSpeaker();
+        var heardByClient = new FakeSpeaker();
+        var loop = new IPEndPoint(IPAddress.Loopback, 27598);
+        using (var waiting = new AudioLink(new FakeMicrophone(1000), heardByHost, null, 27598, "123456"))
+        {
+            waiting.Start();
+            var intruder = new FakeSpeaker();
+            using (var wrong = new AudioLink(new FakeMicrophone(5), intruder, loop, 0, "000000"))
+            {
+                wrong.Start();
+                Thread.Sleep(500);
+                Check(intruder.Frames == 0 && heardByHost.Frames == 0 && !waiting.Connected, "código errado não ouve nem é ouvido");
+            }
+            using (var caller = new AudioLink(new FakeMicrophone(2000), heardByClient, loop, 0, "123456"))
+            {
+                caller.Start();
+                Thread.Sleep(1000);
+                Check(heardByHost.Frames > 50 && heardByHost.Sample == 2000, "voz do Cliente chega no Host");
+                Check(heardByClient.Frames > 50 && heardByClient.Sample == 1000, "voz do Host chega no Cliente");
+                Check(waiting.Connected && caller.Connected && waiting.Error == null && caller.Error == null, "áudio conectado sem erros");
+            }
+        }
         Console.WriteLine(failures == 0 ? "Todos os testes passaram." : failures + " falha(s).");
         return failures;
     }

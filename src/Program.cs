@@ -26,7 +26,8 @@ namespace JumpIT
         private readonly string settings;
         private readonly Panel content = new Panel { Dock = DockStyle.Fill };
         private readonly Panel clientPage, hostPage;
-        private readonly FlatButton clientNav, hostNav;
+        private readonly FlatButton clientNav, hostNav, audioNav;
+        private readonly AudioPage audioPage;
 
         private readonly FlowLayoutPanel clientCards = NewCardList();
         private readonly FlowLayoutPanel hostCards = NewCardList();
@@ -65,6 +66,9 @@ namespace JumpIT
             hostPage = BuildHostPage();
             clientNav = NavButton("Cliente", delegate { Open(clientPage); });
             hostNav = NavButton("Host", delegate { Open(hostPage); });
+            audioPage = new AudioPage(Path.Combine(Path.GetDirectoryName(settings), "audio.txt"));
+            content.Controls.Add(audioPage);
+            audioNav = NavButton("Áudio", delegate { Open(audioPage); });
             Controls.Add(content);
             Controls.Add(BuildSidebar(isClient, isHost));
 
@@ -73,7 +77,7 @@ namespace JumpIT
             refresh.Click += delegate { RefreshDevices(); };
             getVJoy.Click += delegate { OpenUrl(VJoyUrl); };
             timer.Tick += delegate { UpdateScreen(); };
-            FormClosing += delegate { Save(); StopSending(); StopReceiving(); tray.Visible = false; };
+            FormClosing += delegate { Save(); StopSending(); StopReceiving(); audioPage.Stop(); tray.Visible = false; };
 
             tray.Icon = Icon;
             tray.Text = Text;
@@ -81,7 +85,7 @@ namespace JumpIT
             Resize += delegate
             {
                 // Em uso, minimizar esconde o app na bandeja para não atrapalhar o jogo.
-                if (WindowState == FormWindowState.Minimized && (sender != null || receiver != null))
+                if (WindowState == FormWindowState.Minimized && (sender != null || receiver != null || audioPage.Active))
                 {
                     Hide();
                     tray.Visible = true;
@@ -114,7 +118,7 @@ namespace JumpIT
                     Theme.Write(e.Graphics, "Network USB Port", small, Theme.Muted, new Rectangle(Theme.S(68), Theme.S(43), Theme.S(118), Theme.S(20)));
             };
             int y = Theme.S(96);
-            foreach (var pair in new[] { new { Button = clientNav, Show = isClient }, new { Button = hostNav, Show = isHost } })
+            foreach (var pair in new[] { new { Button = clientNav, Show = isClient }, new { Button = hostNav, Show = isHost }, new { Button = audioNav, Show = true } })
             {
                 if (!pair.Show) continue;
                 pair.Button.SetBounds(Theme.S(16), y, Theme.S(158), Theme.S(42));
@@ -179,10 +183,13 @@ namespace JumpIT
         {
             clientPage.Visible = page == clientPage;
             hostPage.Visible = page == hostPage;
+            audioPage.Visible = page == audioPage;
             clientNav.Primary = page == clientPage;
             hostNav.Primary = page == hostPage;
+            audioNav.Primary = page == audioPage;
             clientNav.Invalidate();
             hostNav.Invalidate();
+            audioNav.Invalidate();
         }
 
         // ---------- cliente ----------
@@ -348,6 +355,7 @@ namespace JumpIT
 
         private void UpdateScreen()
         {
+            audioPage.UpdateScreen();
             if (sender != null)
             {
                 if (sender.Error != null) sendStatus.Set(sender.Error, Theme.Bad);
