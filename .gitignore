@@ -1,0 +1,5 @@
+# Gerados pelo build.ps1
+dist/
+# Instalador do vJoy, baixado pelo build.ps1
+vendor/
+*.cfg
